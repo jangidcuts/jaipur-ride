@@ -11,18 +11,40 @@ button{position:fixed;border:2px solid #fff6e8;border-radius:50%;width:68px;heig
 #hud{position:fixed;top:8px;left:12px;color:#3a1712;background:#fff6e8d9;padding:6px 10px;border-radius:6px;font-size:13px}
 #credit{position:fixed;bottom:2px;left:50%;transform:translateX(-50%);font-size:10px;color:#3a1712}
 #car{right:20px;bottom:190px}#gfx{right:12px;top:8px;border-radius:8px;height:40px}
+#dbg{position:fixed;top:48px;left:12px;right:12px;font-size:12px;color:#fff;background:#000a;padding:4px 8px;z-index:9;pointer-events:none;white-space:pre-wrap}
+#full{right:96px;top:8px;border-radius:8px;height:40px;width:110px}
 </style>
 </head>
 <body>
 <div id="hud">Loading Jaipur map…</div>
+<div id="dbg">v4</div>
 <div id="credit">Map data © OpenStreetMap contributors</div>
 <button id="left"></button><button id="right"></button>
 <button id="gas"></button><button id="brake"></button>
-<button id="car">Car</button><button id="gfx">HD</button>
+<button id="car">Car</button><button id="gfx">HD</button><button id="full">Full screen</button>
+<script>
+let lastError = '';
+addEventListener('error', e => { lastError = e.message + ' ' + (e.filename || '').split('/').pop() + ':' + e.lineno; });
+</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="game.js?v=3"></script>
-<script src="v2.js?v=3"></script>
-<script src="v3.js?v=3"></script>
+<script src="game.js?v=4"></script>
+<script src="v2.js?v=4"></script>
+<script src="v3.js?v=4"></script>
+<script>
+document.getElementById('full').onclick = async () => {
+  try {
+    await document.documentElement.requestFullscreen();
+    await screen.orientation.lock('landscape');
+  } catch (e) { lastError = 'Full screen: ' + e.message; }
+};
+setInterval(() => {
+  let s = 'v4';
+  try {
+    s += ` | stick ${jx.toFixed(1)},${jy.toFixed(1)} | pos ${man.position.x.toFixed(1)},${man.position.z.toFixed(1)} | speed ${speed.toFixed(1)} | driving ${driving} | inside ${insideReal(man.position.x, man.position.z)}`;
+  } catch (e) { s += ' | ' + e.message; }
+  document.getElementById('dbg').textContent = s + (lastError ? '\n' + lastError : '');
+}, 300);
+</script>
 </body>
 </html>
